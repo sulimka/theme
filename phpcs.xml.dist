@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<ruleset name="-theme">
+	<description>WordPress Coding Standards for the stheme theme.</description>
+
+	<!-- Scan the theme, but skip build output, dependencies and static assets. -->
+	<file>.</file>
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<exclude-pattern>*/dist/*</exclude-pattern>
+	<exclude-pattern>*/assets/*</exclude-pattern>
+	<exclude-pattern>*/wpcs/*</exclude-pattern>
+
+	<!-- Only sniff PHP files. -->
+	<arg name="extensions" value="php"/>
+
+	<!-- Show sniff codes and progress; use colours and all CPU cores. -->
+	<arg name="basepath" value="."/>
+	<arg name="colors"/>
+	<arg name="parallel" value="8"/>
+	<arg value="sp"/>
+
+	<!-- The main WordPress standard (formatting, naming, escaping, i18n). -->
+	<rule ref="WordPress"/>
+
+	<!-- Flag code that is not compatible with the theme's supported PHP versions. -->
+	<config name="testVersion" value="7.4-"/>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<!-- Recognise this theme's prefixes for global names. -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="stheme"/>
+				<element value="stheme"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!--
+		The template helper API (get(), get_array_value(), get_image_src(),
+		get_inline_svg()) is intentionally short and unprefixed: it is the theme's
+		documented authoring surface, used in every block template and described in
+		CLAUDE.md and the theme skills. Exempt only these helper definitions from the
+		global-prefix rule; every other global still must be prefixed.
+	-->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound">
+		<exclude-pattern>*/inc/helpers/*</exclude-pattern>
+	</rule>
+
+	<!-- Recognise this theme's text domain for i18n checks. -->
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="stheme"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

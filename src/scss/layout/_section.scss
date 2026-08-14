@@ -1,0 +1,14 @@
+.section {
+  padding-top: var(--section-pt, var(--space-md));
+  padding-bottom: var(--section-pb, var(--space-md));
+  background-color: var(--section-bg, transparent);
+  color: var(--section-text, inherit);
+}
+
+.section-top {
+  padding-top: var(--space-md);
+}
+
+.section-bottom {
+  padding-bottom: var(--space-md);
+}

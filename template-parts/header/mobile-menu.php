@@ -1,0 +1,36 @@
+<?php
+/**
+ * Mobile menu toggle and off-canvas navigation.
+ *
+ * @package stheme
+ */
+
+?>
+<div class="header__mobile-menu | display-none display-lg-block">
+	<button class="header__mobile-menu-button">
+	<?php echo get_inline_svg( 'menu-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted inline SVG markup from bundled theme assets. ?>
+	<span class="visually-hidden"><?php esc_html_e( 'Mobile Menu', 'stheme' ); ?></span>
+	</button>
+
+	<!-- Mobile Menu -->
+	<div class="mobile-menu">
+	<button class="popup__close" type="button">
+		<?php echo get_inline_svg( 'close-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted inline SVG markup from bundled theme assets. ?>
+		<span class="visually-hidden"><?php esc_html_e( 'Close mobile menu', 'stheme' ); ?></span>
+	</button>
+
+	<div class="container">
+		<div class="mobile-menu__menu">
+		<?php
+			wp_nav_menu(
+				array(
+					'theme_location' => 'mobile-menu',
+				)
+			);
+			?>
+		</div>
+	</div>
+	</div>
+	<!-- Mobile Menu End -->
+
+</div>

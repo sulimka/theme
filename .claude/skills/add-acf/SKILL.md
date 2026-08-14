@@ -1,0 +1,89 @@
+---
+name: add-acf
+description: Create an ACF field group for a post type or page template in this theme. Use when the user asks to add ACF fields, register a field group, or set up admin fields for a CPT or page template.
+---
+
+# Add ACF Field Group
+
+## When To Use
+
+Use this skill when the task is to create a new ACF field group scoped to:
+- a custom post type (`inc/acf/post-types/`)
+- a page template (`inc/acf/templates/`)
+
+The target is: $ARGUMENTS
+
+## Steps
+
+1. **Determine the location** — is this for a post type or a page template?
+   - Post type → create `inc/acf/post-types/{post-type-slug}.php`, location: `post_type == {slug}`
+   - Page template → create `inc/acf/templates/{template-name}.php`, location: `page_template == {template-file}`
+
+2. **Create the ACF file** using `ACFComposer::registerFieldGroup()`:
+
+   ```php
+   <?php
+
+   use ACFComposer\ACFComposer;
+
+   add_action('acf/init', function () {
+       ACFComposer::registerFieldGroup([
+           'name'   => '{groupName}',        // camelCase, used for key generation
+           'title'  => '{Group Title}',
+           'fields' => [
+               [
+                   'label' => '{Field Label}',
+                   'name'  => '{field_name}',
+                   'type'  => 'text',
+               ],
+               // ... more fields
+           ],
+           'location' => [[
+               [
+                   'param'    => 'post_type',  // or 'page_template'
+                   'operator' => '==',
+                   'value'    => '{slug}',
+               ],
+           ]],
+           'menu_order' => 0,
+       ]);
+   });
+   ```
+
+   The file is auto-loaded via `glob()` in `inc/acf.php` — no manual require needed.
+
+## ACF Field Type Reference
+
+- `text` — single-line text
+- `textarea` — multi-line text (add `'rows' => 3`)
+- `wysiwyg` — rich text editor (add `'media_upload' => 0` to disable media upload)
+- `image` — image picker (use `'return_format' => 'id'`, `'preview_size' => 'medium'`)
+- `link` — URL + title + target (returns array with `url`, `title`, `target`)
+- `post_object` — post picker (add `'post_type' => ['{slug}']`, `'return_format' => 'id'`)
+- `repeater` — list of items (add `'min' => 1`, `'layout' => 'block'`, `'sub_fields' => [...]`)
+- `flexible_content` — layout picker (add `'button_label'`, `'layouts' => [...]`)
+
+## Block / Flexible-Content Composition (Settings Prompt)
+
+When the field group composes a **block / section** — i.e. a `flexible_content` layout or block `sub_fields` — you MUST first ask which section settings to bake in. Call `AskUserQuestion` with **multiSelect: true** and **nothing pre-checked**, options: `spacings`, `background`, `id`, `classes`, `visibility`. Then wrap the layout's content fields via `stheme_block_fields([...], $settings)` (typically inside `stheme_acf_fields_{block}()`).
+
+For plain CPT field groups that are NOT blocks/sections, skip the prompt.
+
+Helpers (`inc/helpers/block-fields.php`):
+
+```text
+stheme_block_fields(array $content_fields, array $settings = []): array
+  - Wraps fields with Content/Settings tabs; appends the field group for each key.
+stheme_block_attrs($args, array $settings, string $base_class = ''): string
+  - Emits the <section> id/class/style for the chosen keys, used in the template.
+Keys: spacings, background, id, classes, visibility.
+```
+
+Full table + end-to-end example: `.claude/skills/add-block/reference.md` → "Block Settings Helper API".
+
+## Notes
+
+- Do NOT add `key` properties — ACFComposer generates unique keys from the field hierarchy
+- Each key/value pair on its own line
+- If reusing fields from a block in `inc/acf/blocks/`, call `stheme_acf_fields_{block_name}()` in `sub_fields`, guarded by `function_exists('stheme_acf_fields_{block_name}') ? stheme_acf_fields_{block_name}() : []` to avoid a fatal if the block file is missing
+- For flexible_content layouts, each layout needs `'name'`, `'label'`, `'display' => 'block'`, `'sub_fields'`
